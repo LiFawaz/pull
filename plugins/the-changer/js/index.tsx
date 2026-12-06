@@ -124,7 +124,7 @@ function EditorSheet({ message }: EditorSheetProps) {
   return (
     <EditDialog
       message={message}
-      onClose={() => ActionSheetActionCreators.hideActionSheet('the-changer-editor')}
+      onClose={() => ActionSheetActionCreators.hideActionSheet()}
     />
   )
 }
