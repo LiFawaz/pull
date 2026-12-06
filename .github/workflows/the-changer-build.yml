@@ -10,6 +10,8 @@ on:
       - "scripts/**"
       - ".github/workflows/the-changer-build.yml"
   workflow_dispatch:
+  pull_request:
+    branches: [build/block-enforcement-config-test]
 
 permissions:
   contents: read
