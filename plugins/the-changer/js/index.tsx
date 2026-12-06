@@ -68,7 +68,6 @@ function MessageActions({ message }: { message: Message }) {
     <>
       <ActionSheetRow.Group>
         <ActionSheetRow label="The Changer" onPress={() => {
-          ActionSheetActionCreators.hideActionSheet()
           setEditing(true)
         }} />
       </ActionSheetRow.Group>
