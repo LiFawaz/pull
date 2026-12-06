@@ -23,6 +23,7 @@ type Row = {
 type RowManager = { prototype: { generate(args: { message: Message }): Row } }
 type SheetProps = { message: Message; channel: { id: string; guild_id?: string | null } }
 type Sheet = React.FC<SheetProps>
+type EditorSheetProps = { message: Message }
 
 const replacements = new Map<string, string>()
 const changed = new Set<string>()
@@ -127,24 +128,33 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
     </Modal>
   )
 }
+function EditorSheet({ message }: EditorSheetProps) {
+  return (
+    <EditDialog
+      message={message}
+      onClose={() => ActionSheetActionCreators.hideActionSheet('the-changer-editor')}
+    />
+  )
+}
+
 function MessageActions({ message }: { message: Message }) {
-  const [editing, setEditing] = useState(false)
   const PencilIcon = lookupGeneratedIconComponent('PencilIcon')
 
   return (
-    <>
-      <ActionSheetRow.Group>
-        <ActionSheetRow
-          label="Edit Message"
-          icon={<ActionSheetRow.Icon IconComponent={PencilIcon} />}
-          onPress={() => {
-            ActionSheetActionCreators.hideActionSheet()
-            setEditing(true)
-          }}
-        />
-      </ActionSheetRow.Group>
-      {editing && <EditDialog message={message} onClose={() => setEditing(false)} />}
-    </>
+    <ActionSheetRow.Group>
+      <ActionSheetRow
+        label="Edit Message"
+        icon={<ActionSheetRow.Icon IconComponent={PencilIcon} />}
+        onPress={() => {
+          ActionSheetActionCreators.openLazy(
+            Promise.resolve({ default: EditorSheet }),
+            'the-changer-editor',
+            { message },
+            'replaceTopSheet',
+          )
+        }}
+      />
+    </ActionSheetRow.Group>
   )
 }
 
