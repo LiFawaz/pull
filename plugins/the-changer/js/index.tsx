@@ -6,7 +6,7 @@ import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import type { PluginCleanupApi } from '@valenced/plugins/types'
 
 type Message = {
@@ -42,90 +42,82 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
   const save = () => {
     if (value === (message.content ?? '')) replacements.delete(message.id)
     else replacements.set(message.id, value)
-    onClose()
     rerender(message)
+    onClose()
   }
 
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
+    <KeyboardAvoidingView
+      style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 16 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}
+    >
+      <View
+        style={{
+          width: '100%',
+          maxWidth: 520,
+          alignSelf: 'center',
+          paddingTop: 18,
+          paddingHorizontal: 16,
+          paddingBottom: 20,
+          borderRadius: 16,
+          backgroundColor: '#313338',
+          gap: 14,
+        }}
       >
-        <Pressable
-          onPress={onClose}
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            paddingHorizontal: 16,
-            backgroundColor: '#0008',
-          }}
-        >
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ color: '#f2f3f5', fontSize: 16, fontWeight: '700' }}>Edit Message</Text>
           <Pressable
-            onPress={() => {}}
-            style={{
-              width: '100%',
-              maxWidth: 520,
-              paddingTop: 18,
-              paddingHorizontal: 16,
-              paddingBottom: 20,
-              borderRadius: 16,
-              backgroundColor: '#313338',
-              gap: 14,
-            }}
+            accessibilityRole="button"
+            accessibilityLabel="Close editor"
+            onPress={onClose}
+            hitSlop={12}
+            style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}
           >
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#f2f3f5', fontSize: 16, fontWeight: '700' }}>Edit Message</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close editor"
-              onPress={onClose}
-              hitSlop={12}
-              style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ color: '#b5bac1', fontSize: 27, lineHeight: 29 }}>×</Text>
-            </Pressable>
-          </View>
-
-          <TextInput
-            value={value}
-            onChangeText={setValue}
-            multiline
-            autoFocus
-            placeholder="Edit message"
-            placeholderTextColor="#949ba4"
-            selectionColor="#5865f2"
-            style={{
-              minHeight: 112,
-              maxHeight: 160,
-              color: '#dbdee1',
-              fontSize: 16,
-              lineHeight: 22,
-              paddingHorizontal: 14,
-              paddingVertical: 12,
-              borderRadius: 8,
-              backgroundColor: '#383a40',
-              textAlignVertical: 'top',
-            }}
-          />
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
-            <Pressable onPress={onClose} style={{ paddingHorizontal: 12, paddingVertical: 10 }}>
-              <Text style={{ color: '#dbdee1', fontSize: 14, fontWeight: '600' }}>Cancel</Text>
-            </Pressable>
-            <Pressable
-              onPress={save}
-              style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 5, backgroundColor: '#5865f2' }}
-            >
-              <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>Save</Text>
-            </Pressable>
-          </View>
+            <Text style={{ color: '#b5bac1', fontSize: 27, lineHeight: 29 }}>×</Text>
           </Pressable>
-        </Pressable>
-      </KeyboardAvoidingView>
-    </Modal>
+        </View>
+
+        <TextInput
+          value={value}
+          onChangeText={setValue}
+          multiline
+          autoFocus
+          placeholder="Edit message"
+          placeholderTextColor="#949ba4"
+          selectionColor="#5865f2"
+          style={{
+            minHeight: 112,
+            maxHeight: 160,
+            color: '#dbdee1',
+            fontSize: 16,
+            lineHeight: 22,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            borderRadius: 8,
+            backgroundColor: '#383a40',
+            textAlignVertical: 'top',
+          }}
+        />
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onClose}
+            style={{ paddingHorizontal: 12, paddingVertical: 10 }}
+          >
+            <Text style={{ color: '#dbdee1', fontSize: 14, fontWeight: '600' }}>Cancel</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={save}
+            style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 5, backgroundColor: '#5865f2' }}
+          >
+            <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>Save</Text>
+          </Pressable>
+        </View>
+      </View>
+    </KeyboardAvoidingView>
   )
 }
 function EditorSheet({ message }: EditorSheetProps) {
