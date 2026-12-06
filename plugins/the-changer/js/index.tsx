@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
 import { Design } from '@valenced/discord/design'
 import { Dispatcher } from '@valenced/discord/common/flux'
 import { getModules } from '@valenced/modules/finders'
@@ -20,7 +19,7 @@ type SheetProps = { message: Message; channel: { id: string; guild_id?: string |
 type Sheet = React.FC<SheetProps>
 
 const replacements = new Map<string, string>()
-const { ActionSheetRow } = Design
+const { ActionSheet, ActionSheetRow } = Design
 
 function rerender(message: Message) {
   Dispatcher.dispatch({
@@ -82,9 +81,12 @@ function patchMessageSheet(cleanup: PluginCleanupApi) {
     cleanup(instead(module, 'default', (args, original) => {
       const tree = Reflect.apply(original, undefined, args) as React.ReactElement<any>
       const [{ message }] = args
-      const children = (tree?.props?.children ?? []) as React.ReactNode[]
-      const next = [...(Array.isArray(children) ? children : [children]), <MessageActions key={message.id} message={message} />]
-      if (tree?.props) tree.props.children = next
+      const sheet = findActionSheet(tree)
+      if (sheet) {
+        const children = [sheet.props.children].flat().filter(Boolean)
+        children.push(<MessageActions key={message.id} message={message} />)
+        sheet.props.children = children
+      }
       return tree
     }))
   }, { returnNamespace: true }))
@@ -112,3 +114,16 @@ export default plugin({
     replacements.clear()
   },
 })
+
+function findActionSheet(element: any): any {
+  if (!element || typeof element !== 'object') return undefined
+  if (Array.isArray(element)) {
+    for (const child of element) {
+      const found = findActionSheet(child)
+      if (found) return found
+    }
+    return undefined
+  }
+  if (element.type === ActionSheet) return element
+  return findActionSheet(element.props?.children)
+}
