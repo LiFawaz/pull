@@ -4,7 +4,7 @@
   "name": "The Changer",
   "author": "Li Fawaz (https://github.com/LiFawaz)",
   "description": "Locally replace the text of messages in your own Discord client.",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
