@@ -1,0 +1,40 @@
+name: Build The Changer plugin
+
+on:
+  push:
+    branches: [feature/the-changer]
+    paths:
+      - "plugins/the-changer/**"
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
+      - ".github/workflows/the-changer-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install dependencies
+        run: bun install
+      - name: Build plugin
+        run: bun --bun run build --plugins-dir plugins the-changer
+      - name: Package ZIP
+        run: python scripts/package_plugin.py the-changer
+      - name: Verify ZIP
+        run: python scripts/check_zip.py the-changer
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-changer-install-zip
+          path: build/dist/com.lifawaz.the-changer@1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30
