@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ActionSheetActionCreators } from '@valenced/discord/actions'
 import { Design } from '@valenced/discord/design'
 import { Dispatcher } from '@valenced/discord/common/flux'
 import { getModules } from '@valenced/modules/finders'
@@ -136,7 +137,10 @@ function MessageActions({ message }: { message: Message }) {
         <ActionSheetRow
           label="Edit Message"
           icon={<ActionSheetRow.Icon IconComponent={PencilIcon} />}
-          onPress={() => setEditing(true)}
+          onPress={() => {
+            ActionSheetActionCreators.hideActionSheet()
+            setEditing(true)
+          }}
         />
       </ActionSheetRow.Group>
       {editing && <EditDialog message={message} onClose={() => setEditing(false)} />}
