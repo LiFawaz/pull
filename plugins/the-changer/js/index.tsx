@@ -5,7 +5,7 @@ import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { Button, Modal, Text, TextInput, View } from 'react-native'
+import { Modal, Pressable, Text, TextInput, View } from 'react-native'
 import type { PluginCleanupApi } from '@valenced/plugins/types'
 
 type Message = {
@@ -45,29 +45,74 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
   }
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0009' }}>
-        <View style={{ padding: 18, borderRadius: 14, backgroundColor: '#242429', gap: 14 }}>
-          <Text style={{ color: 'white', fontSize: 18, fontWeight: '600' }}>Edit Message</Text>
+    <Modal transparent visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <Pressable
+        onPress={onClose}
+        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0008' }}
+      >
+        <Pressable
+          onPress={() => {}}
+          style={{
+            paddingTop: 18,
+            paddingHorizontal: 16,
+            paddingBottom: 28,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            backgroundColor: '#313338',
+            gap: 14,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#f2f3f5', fontSize: 16, fontWeight: '700' }}>Edit Message</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close editor"
+              onPress={onClose}
+              hitSlop={12}
+              style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ color: '#b5bac1', fontSize: 27, lineHeight: 29 }}>×</Text>
+            </Pressable>
+          </View>
+
           <TextInput
             value={value}
             onChangeText={setValue}
             multiline
             autoFocus
             placeholder="Edit message"
-            placeholderTextColor="#999"
-            style={{ minHeight: 110, color: 'white', padding: 12, borderRadius: 8, backgroundColor: '#38383f', textAlignVertical: 'top' }}
+            placeholderTextColor="#949ba4"
+            selectionColor="#5865f2"
+            style={{
+              minHeight: 112,
+              maxHeight: 220,
+              color: '#dbdee1',
+              fontSize: 16,
+              lineHeight: 22,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              borderRadius: 8,
+              backgroundColor: '#383a40',
+              textAlignVertical: 'top',
+            }}
           />
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 12 }}>
-            <Button title="Cancel" onPress={onClose} />
-            <Button title="Save" onPress={save} />
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
+            <Pressable onPress={onClose} style={{ paddingHorizontal: 12, paddingVertical: 10 }}>
+              <Text style={{ color: '#dbdee1', fontSize: 14, fontWeight: '600' }}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              onPress={save}
+              style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 5, backgroundColor: '#5865f2' }}
+            >
+              <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>Save</Text>
+            </Pressable>
           </View>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }
-
 function MessageActions({ message }: { message: Message }) {
   const [editing, setEditing] = useState(false)
   const PencilIcon = lookupGeneratedIconComponent('PencilIcon')
