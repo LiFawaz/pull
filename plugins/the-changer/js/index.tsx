@@ -4,6 +4,7 @@ import { Dispatcher } from '@valenced/discord/common/flux'
 import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
+import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
 import { Button, Modal, Text, TextInput, View } from 'react-native'
 import type { PluginCleanupApi } from '@valenced/plugins/types'
 
@@ -13,15 +14,21 @@ type Message = {
   content?: string
   author?: { id: string }
 }
-type Row = { type?: number; message?: { id: string; content?: unknown[] } }
+type Row = {
+  type?: number
+  changeType?: number
+  message?: { id: string; content?: unknown[] }
+}
 type RowManager = { prototype: { generate(args: { message: Message }): Row } }
 type SheetProps = { message: Message; channel: { id: string; guild_id?: string | null } }
 type Sheet = React.FC<SheetProps>
 
 const replacements = new Map<string, string>()
+const changed = new Set<string>()
 const { ActionSheet, ActionSheetRow } = Design
 
 function rerender(message: Message) {
+  changed.add(message.id)
   Dispatcher.dispatch({
     type: 'MESSAGE_UPDATE',
     message: { id: message.id, channel_id: message.channel_id },
@@ -31,23 +38,23 @@ function rerender(message: Message) {
 function EditDialog({ message, onClose }: { message: Message; onClose: () => void }) {
   const [value, setValue] = useState(replacements.get(message.id) ?? message.content ?? '')
   const save = () => {
-    const next = value
-    if (next === (message.content ?? '')) replacements.delete(message.id)
-    else replacements.set(message.id, next)
+    if (value === (message.content ?? '')) replacements.delete(message.id)
+    else replacements.set(message.id, value)
     onClose()
     rerender(message)
   }
+
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0009' }}>
         <View style={{ padding: 18, borderRadius: 14, backgroundColor: '#242429', gap: 14 }}>
-          <Text style={{ color: 'white', fontSize: 18, fontWeight: '600' }}>The Changer</Text>
+          <Text style={{ color: 'white', fontSize: 18, fontWeight: '600' }}>Edit Message</Text>
           <TextInput
             value={value}
             onChangeText={setValue}
             multiline
             autoFocus
-            placeholder="Edit message text"
+            placeholder="Edit message"
             placeholderTextColor="#999"
             style={{ minHeight: 110, color: 'white', padding: 12, borderRadius: 8, backgroundColor: '#38383f', textAlignVertical: 'top' }}
           />
@@ -63,12 +70,16 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
 
 function MessageActions({ message }: { message: Message }) {
   const [editing, setEditing] = useState(false)
+  const PencilIcon = lookupGeneratedIconComponent('PencilIcon')
+
   return (
     <>
       <ActionSheetRow.Group>
-        <ActionSheetRow label="The Changer" onPress={() => {
-          setEditing(true)
-        }} />
+        <ActionSheetRow
+          label="Edit Message"
+          icon={<ActionSheetRow.Icon IconComponent={PencilIcon} />}
+          onPress={() => setEditing(true)}
+        />
       </ActionSheetRow.Group>
       {editing && <EditDialog message={message} onClose={() => setEditing(false)} />}
     </>
@@ -97,9 +108,13 @@ function patchRows(cleanup: PluginCleanupApi) {
     cleanup(instead(prototype, 'generate', function (args, original) {
       const row = original.apply(this, args)
       if (row?.type !== 1 || !row.message) return row
+
+      if (changed.delete(row.message.id)) row.changeType = 2
+
       const replacement = replacements.get(row.message.id)
-      if (replacement === undefined) return row
-      row.message.content = [{ type: 'text', content: replacement }]
+      if (replacement !== undefined) {
+        row.message.content = [{ type: 'text', content: replacement }]
+      }
       return row
     }))
   }))
@@ -112,6 +127,7 @@ export default plugin({
   },
   stop() {
     replacements.clear()
+    changed.clear()
   },
 })
 
