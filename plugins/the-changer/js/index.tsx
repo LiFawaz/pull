@@ -5,7 +5,7 @@ import { getModules } from '@valenced/modules/finders'
 import { withName } from '@valenced/modules/finders/filters'
 import { instead } from '@valenced/patcher'
 import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { Modal, Pressable, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import type { PluginCleanupApi } from '@valenced/plugins/types'
 
 type Message = {
@@ -46,22 +46,34 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
 
   return (
     <Modal transparent visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0008' }}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
       >
         <Pressable
-          onPress={() => {}}
+          onPress={onClose}
           style={{
-            paddingTop: 18,
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
             paddingHorizontal: 16,
-            paddingBottom: 28,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            backgroundColor: '#313338',
-            gap: 14,
+            backgroundColor: '#0008',
           }}
         >
+          <Pressable
+            onPress={() => {}}
+            style={{
+              width: '100%',
+              maxWidth: 520,
+              paddingTop: 18,
+              paddingHorizontal: 16,
+              paddingBottom: 20,
+              borderRadius: 16,
+              backgroundColor: '#313338',
+              gap: 14,
+            }}
+          >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={{ color: '#f2f3f5', fontSize: 16, fontWeight: '700' }}>Edit Message</Text>
             <Pressable
@@ -85,7 +97,7 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
             selectionColor="#5865f2"
             style={{
               minHeight: 112,
-              maxHeight: 220,
+              maxHeight: 160,
               color: '#dbdee1',
               fontSize: 16,
               lineHeight: 22,
@@ -108,8 +120,9 @@ function EditDialog({ message, onClose }: { message: Message; onClose: () => voi
               <Text style={{ color: '#ffffff', fontSize: 14, fontWeight: '700' }}>Save</Text>
             </Pressable>
           </View>
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
