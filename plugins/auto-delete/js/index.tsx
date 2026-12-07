@@ -354,7 +354,8 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 logger?.warn?.("[Auto Delete] Slash commands are unavailable. Check that Coco's Command Lib is installed.")
             }
         } else {
-            void setStatus("Slash commands are unavailable. Check that Coco's Command Lib is installed.")
+            // Avoid storage writes while the plugin is being enabled.
+            logger?.warn?.("[Auto Delete] Slash commands are unavailable. Check that Coco's Command Lib is installed.")
         }
 
         const unsubscribeUserStore = getStore('UserStore', (store: any) => {
@@ -380,35 +381,42 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
         )
 
         const unsubscribeFlux = onAnyFluxEventDispatched((payload: any) => {
-            if (stopped || payload?.type !== 'MESSAGE_CREATE') return
+            try {
+                if (stopped || payload?.type !== 'MESSAGE_CREATE') return payload
 
-            const message = payload?.message ?? payload?.data?.message
-            if (!message) return
+                const message = payload?.message ?? payload?.data?.message
+                if (!message) return payload
 
-            const authorId = String(
-                message?.author?.id ??
-                message?.authorId ??
-                message?.author_id ??
-                '',
-            )
-            const ownId = currentUserId()
-            if (!ownId || authorId !== ownId) return
+                const authorId = String(
+                    message?.author?.id ??
+                    message?.authorId ??
+                    message?.author_id ??
+                    '',
+                )
+                const ownId = currentUserId()
+                if (!ownId || authorId !== ownId) return payload
 
-            const channelId = String(
-                payload?.channelId ??
-                payload?.channel_id ??
-                message?.channel_id ??
-                message?.channelId ??
-                '',
-            )
-            const messageId = String(message?.id ?? '')
-            const settings = currentSettings()
+                const channelId = String(
+                    payload?.channelId ??
+                    payload?.channel_id ??
+                    message?.channel_id ??
+                    message?.channelId ??
+                    '',
+                )
+                const messageId = String(message?.id ?? '')
+                const settings = currentSettings()
 
-            if (!settings.enabled || !validChannelId(settings.channelId)) return
-            if (channelId !== settings.channelId) return
-            if (!/^\d{15,22}$/.test(messageId)) return
+                if (!settings.enabled || !validChannelId(settings.channelId)) return payload
+                if (channelId !== settings.channelId) return payload
+                if (!/^\d{15,22}$/.test(messageId)) return payload
 
-            enqueue({ channelId, messageId, authorId })
+                enqueue({ channelId, messageId, authorId })
+            } catch (error) {
+                logger?.warn?.('[Auto Delete] Could not process a Discord message event', error)
+            }
+
+            // Match the event-listener contract used by the working Pull plugin.
+            return payload
         })
 
         logger?.log?.('[Auto Delete] Started. Waiting for Discord events.')
