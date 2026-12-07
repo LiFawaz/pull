@@ -15,13 +15,13 @@ interface AutoDeleteSettings {
 
 const DEFAULT_SETTINGS: AutoDeleteSettings = {
     channelId: '',
-    delayMs: 500,
+    delayMs: 100,
     enabled: false,
     status: 'Auto Delete is paused.',
     deletedCount: 0,
 }
 
-const MIN_DELAY_MS = 500
+const MIN_DELAY_MS = 100
 const MAX_DELAY_MS = 10_000
 const CHANNEL_ID_PATTERN = /^\d{15,22}$/
 
@@ -441,7 +441,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
             ...(api.jsonStorage.cache ?? {}),
         }))
         const [channelDraft, setChannelDraft] = React.useState(String(settings.channelId ?? ''))
-        const [delayDraft, setDelayDraft] = React.useState(String(settings.delayMs ?? 500))
+        const [delayDraft, setDelayDraft] = React.useState(String(settings.delayMs ?? 100))
         const [validationError, setValidationError] = React.useState('')
 
         // Keep input drafts local. Syncing storage updates back into state here
@@ -465,7 +465,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 return null
             }
             if (!Number.isInteger(parsedDelay) || parsedDelay < MIN_DELAY_MS || parsedDelay > MAX_DELAY_MS) {
-                setValidationError('Delay must be a whole number from 500 to 10000 milliseconds.')
+                setValidationError('Delay must be a whole number from 100 to 10000 milliseconds.')
                 return null
             }
             setValidationError('')
@@ -536,12 +536,12 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
 
                     <Text style={{ color: textColor, fontSize: 16, fontWeight: '700', marginTop: 8 }}>Delete delay (milliseconds)</Text>
                     <Text style={{ color: muted, fontSize: 12 }}>
-                        Minimum 500 ms. The plugin waits longer when Discord returns a rate limit.
+                        Minimum 100 ms. Discord may still force a longer wait when its rate limit is reached.
                     </Text>
                     <TextInput
                         value={delayDraft}
                         onChangeText={value => { setDelayDraft(value); setValidationError('') }}
-                        placeholder="500"
+                        placeholder="100"
                         placeholderTextColor="#72767D"
                         autoCapitalize="none"
                         autoCorrect={false}
