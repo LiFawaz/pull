@@ -435,11 +435,8 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
         const [delayDraft, setDelayDraft] = React.useState(String(settings.delayMs ?? 500))
         const [validationError, setValidationError] = React.useState('')
 
-        React.useEffect(() => {
-            setChannelDraft(String(settings.channelId ?? ''))
-            setDelayDraft(String(settings.delayMs ?? 500))
-        }, [settings.channelId, settings.delayMs])
-
+        // Keep input drafts local. Syncing storage updates back into state here
+        // can cause repeated React updates in Valenced's settings navigation.
         const textColor = '#F2F3F5'
         const muted = '#B5BAC1'
         const buttonStyle = {
