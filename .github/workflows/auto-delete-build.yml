@@ -1,4 +1,4 @@
-name: Build Auto Delete plugin
+name: Build Auto Delete plugin # v1.0.3 startup fix
 # Rebuild after the Auto Delete 1.0.2 settings fix
 
 on:
