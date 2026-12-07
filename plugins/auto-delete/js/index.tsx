@@ -351,7 +351,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 }))
             } catch (error) {
                 logger?.error?.('[Auto Delete] Could not register slash commands', error)
-                void setStatus("Slash commands are unavailable. Check that Coco's Command Lib is installed.")
+                logger?.warn?.("[Auto Delete] Slash commands are unavailable. Check that Coco's Command Lib is installed.")
             }
         } else {
             void setStatus("Slash commands are unavailable. Check that Coco's Command Lib is installed.")
@@ -363,9 +363,9 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
         })
 
         const unsubscribeHttpModule = getModules(
-            withProps('HTTP', 'get'),
+            withProps('HTTP', 'get', 'patch'),
             (module: any) => {
-                const candidate = module?.HTTP ?? module
+                const candidate = module?.HTTP
                 if (candidate && (
                     typeof candidate.delete === 'function' ||
                     typeof candidate.del === 'function'
@@ -411,9 +411,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
             enqueue({ channelId, messageId, authorId })
         })
 
-        if (currentSettings().enabled) {
-            void setStatus('Auto Delete is enabled. Waiting for Discord message and HTTP events.')
-        }
+        logger?.log?.('[Auto Delete] Started. Waiting for Discord events.')
 
         cleanup(
             unsubscribeUserStore,
