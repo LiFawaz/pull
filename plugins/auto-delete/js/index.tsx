@@ -233,8 +233,8 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 if (response?.ok === false || status >= 400) {
                     if (status !== 404) {
                         const requestError: any = new Error('HTTP ' + status + ': ' + errorMessage(response))
-                    requestError.status = status
-                    throw requestError
+                        requestError.status = status
+                        throw requestError
                     }
                 }
 
@@ -274,7 +274,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 await setStatus('One message could not be deleted (' + (status || 'network error') + '). Continuing with the queue.')
             } finally {
                 processing = false
-                if (requestGeneration === generation && queue.length) {
+                if (queue.length) {
                     scheduleQueue(currentSettings().delayMs)
                 }
             }
