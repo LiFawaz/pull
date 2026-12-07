@@ -1,4 +1,5 @@
 name: Build Auto Delete plugin
+# Rebuild after the Auto Delete 1.0.2 settings fix
 
 on:
   push:
