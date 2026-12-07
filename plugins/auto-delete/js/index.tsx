@@ -101,6 +101,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
         let queueTimer: ReturnType<typeof setTimeout> | null = null
         let processing = false
         let generation = 0
+        let notBefore = 0
         let lastStatus = ''
         const queue: PendingMessage[] = []
         const queuedKeys = new Set<string>()
@@ -150,6 +151,7 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
 
         function clearQueue() {
             generation++
+            notBefore = 0
             queue.length = 0
             queuedKeys.clear()
             if (queueTimer) clearTimeout(queueTimer)
@@ -158,10 +160,11 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
 
         function scheduleQueue(delayMs = 0) {
             if (stopped || processing || queueTimer || !queue.length) return
+            const waitMs = Math.max(0, delayMs, notBefore - Date.now())
             queueTimer = setTimeout(() => {
                 queueTimer = null
                 void processQueue()
-            }, Math.max(0, delayMs))
+            }, waitMs)
         }
 
         function enqueue(message: PendingMessage) {
@@ -222,14 +225,16 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
 
                 if (status === 429) {
                     const waitMs = getRetryAfterMs(response)
+                    notBefore = Date.now() + waitMs + 100
                     await setStatus('Discord rate-limited a delete. Waiting ' + waitMs + ' ms before retrying.')
-                    scheduleQueue(waitMs + 100)
                     return
                 }
 
                 if (response?.ok === false || status >= 400) {
                     if (status !== 404) {
-                        throw new Error('HTTP ' + status + ': ' + errorMessage(response))
+                        const requestError: any = new Error('HTTP ' + status + ': ' + errorMessage(response))
+                    requestError.status = status
+                    throw requestError
                     }
                 }
 
@@ -252,8 +257,8 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
                 const status = getStatus(error)
                 if (status === 429) {
                     const waitMs = getRetryAfterMs(error)
+                    notBefore = Date.now() + waitMs + 100
                     await setStatus('Discord rate-limited a delete. Waiting ' + waitMs + ' ms before retrying.')
-                    scheduleQueue(waitMs + 100)
                     return
                 }
 
