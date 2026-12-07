@@ -4,7 +4,7 @@
   "name": "Auto Delete",
   "author": "Li Fawaz (https://github.com/LiFawaz)",
   "description": "Automatically delete your own new messages in one selected channel.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "dependencies": {
     "valenced.api": {
       "version": ">=1 <2"
