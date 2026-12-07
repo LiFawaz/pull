@@ -430,7 +430,10 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
     },
 
     SettingsComponent({ api }) {
-        const settings = api.jsonStorage.use() ?? DEFAULT_SETTINGS
+        const [settings, setSettings] = React.useState<AutoDeleteSettings>(() => ({
+            ...DEFAULT_SETTINGS,
+            ...(api.jsonStorage.cache ?? {}),
+        }))
         const [channelDraft, setChannelDraft] = React.useState(String(settings.channelId ?? ''))
         const [delayDraft, setDelayDraft] = React.useState(String(settings.delayMs ?? 500))
         const [validationError, setValidationError] = React.useState('')
@@ -466,20 +469,33 @@ export default plugin<{ jsonStorage: AutoDeleteSettings }>({
         const saveSettings = async (enable: boolean) => {
             const value = validate()
             if (!value) return
-            await api.jsonStorage.set({
+            const updatedSettings: AutoDeleteSettings = {
+                ...settings,
                 ...value,
                 ...(enable ? { enabled: true } : {}),
                 status: enable
                     ? 'Auto Delete is active in channel ' + value.channelId + '.'
                     : 'Settings saved. Auto Delete is ' + (settings.enabled ? 'still active.' : 'paused.'),
+            }
+            await api.jsonStorage.set({
+                ...value,
+                ...(enable ? { enabled: true } : {}),
+                status: updatedSettings.status,
             })
+            setSettings(updatedSettings)
         }
 
         const pause = async () => {
-            await api.jsonStorage.set({
+            const updatedSettings: AutoDeleteSettings = {
+                ...settings,
                 enabled: false,
                 status: 'Auto Delete is paused. Pending messages will not be processed.',
+            }
+            await api.jsonStorage.set({
+                enabled: false,
+                status: updatedSettings.status,
             })
+            setSettings(updatedSettings)
         }
 
         return (
